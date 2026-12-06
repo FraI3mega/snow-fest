@@ -27,18 +27,19 @@ ctx.scale(dpr, dpr);
 canvas.style.width = `${rect.width}px`;
 canvas.style.height = `${rect.height}px`;
 
-const width = rect.width / SNOWFLAKE_SIZE;
-const height = rect.height / SNOWFLAKE_SIZE;
+const width = Math.floor(rect.width / SNOWFLAKE_SIZE);
+const height = Math.floor(rect.height / SNOWFLAKE_SIZE);
 
 let colliders = document.getElementsByClassName("collider");
-console.log(colliders);
+console.log();
 
+let collisionGrid = Array.from({ length: height }, () => Array(width).fill(0));
 class Snowflake {
   constructor() {
     this.x = Math.random() * width;
-    this.y = 1;
-    this.vx = 1;
-    this.vy = 0.5 * (0.8 + 0.4 * Math.random());
+    this.y = Math.random() * height;
+    this.vx = 0.2;
+    this.vy = 0.5;
   }
 
   /**
@@ -49,11 +50,14 @@ class Snowflake {
     if (Math.random() < 0.04) {
       this.x += this.vx * Math.sign(Math.random() - 0.5);
     }
+    if (this.y > height) {
+      this.y = 0;
+    }
   }
 }
 
 // let snowflakes = [new Snowflake(), new Snowflake()];
-let snowflakes = Array.from({ length: 30 }, () => new Snowflake());
+let snowflakes = Array.from({ length: 100 }, () => new Snowflake());
 
 /**
  * @param {Array<Snowflake>} snowflakes
