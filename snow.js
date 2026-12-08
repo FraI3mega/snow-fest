@@ -38,7 +38,6 @@ function resize() {
   canvas.style.height = `${height * SNOWFLAKE_SIZE}px`;
 
   // collisionGrid[row][col] = collisionGrid[y][x]
-  collisionGrid = Array.from({ length: height }, () => Array(width).fill(false));
   updateColliders();
 }
 /**
@@ -60,6 +59,7 @@ function getColision(collider) {
 }
 
 function updateColliders() {
+  collisionGrid = Array.from({ length: height }, () => Array(width).fill(false));
   const colliders = document.getElementsByClassName("collider");
   for (const collider of colliders) {
     getColision(collider);
@@ -196,4 +196,18 @@ function colliderMouse(e) {
 
 addEventListener("mousemove", (e) => {
   colliderMouse(e);
+});
+
+const hardy = document.querySelectorAll(".hard");
+
+hardy.forEach((element) => {
+  element.addEventListener("mouseenter", () => {
+    element.classList.toggle("collider");
+    updateColliders();
+  });
+
+  element.addEventListener("mouseleave", () => {
+    element.classList.toggle("collider");
+    updateColliders();
+  });
 });
