@@ -10,7 +10,10 @@ if (!ctx) {
   throw new Error("Could not acquire 2D rendering context");
 }
 
-const SNOWFLAKE_SIZE = 9;
+const SNOWFLAKE_SIZE = parseInt(
+  getComputedStyle(document.documentElement).getPropertyValue("--cell"),
+);
+console.log(SNOWFLAKE_SIZE);
 
 // Get the DPR and size of the canvas
 const dpr = window.devicePixelRatio;
@@ -30,10 +33,10 @@ canvas.style.height = `${rect.height}px`;
 const width = Math.floor(rect.width / SNOWFLAKE_SIZE);
 const height = Math.floor(rect.height / SNOWFLAKE_SIZE);
 
-let colliders = document.getElementsByClassName("collider");
-console.log();
+console.log(height, width);
 
-let collisionGrid = Array.from({ length: height }, () => Array(width).fill(0));
+// collisionGrid[row][col] = collisionGrid[y][x]
+let collisionGrid = Array.from({ length: height }, () => Array(width).fill(false));
 class Snowflake {
   constructor() {
     this.x = Math.random() * width;
@@ -46,12 +49,25 @@ class Snowflake {
    * @param {number} deltaTime
    */
   move(deltaTime) {
-    this.y += this.vy * deltaTime;
+    let col_y = Math.floor(this.y);
+    let col_x = Math.floor(this.x);
+
+    if (this.y + 1 >= height) {
+      this.y = 0;
+      return;
+    }
+
+    if (!collisionGrid[col_y + 1][col_x]) {
+      this.y += this.vy * deltaTime;
+    }
     if (Math.random() < 0.04) {
       this.x += this.vx * Math.sign(Math.random() - 0.5);
     }
-    if (this.y > height) {
-      this.y = 0;
+
+    if (this.x < 0) {
+      this.x = 0;
+    } else if (this.x > width) {
+      this.x = width - 0.001;
     }
   }
 }

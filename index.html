@@ -6,9 +6,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Document</title>
   <style>
+    :root {
+      --cell: 9px;
+    }
+
     body {
       background-color: midnightblue;
-      color: aliceblue;
+      color: grey;
     }
 
     canvas {
@@ -21,13 +25,23 @@
       image-rendering: pixelated;
     }
 
-    .hard {
-      width: 200px;
-      height: 150px;
-      border: 2px solid black;
-      padding: 5px;
-      margin-left: 200px;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      /* Prevent browser font smoothing/anti-aliasing */
+      -webkit-font-smoothing: none;
+      -moz-osx-font-smoothing: grayscale;
+      font-smooth: never;
+    }
+
+    main {
       text-align: center;
+    }
+
+    .hard {
+      text-align: center;
+      min-height: calc(var(--cell) * 12);
       background-color: aquamarine;
     }
   </style>
@@ -37,13 +51,7 @@
   <canvas id="bg"></canvas>
 
   <main>
-    <br>
-    <br>
-    <br>
-    <br>
-    <br>
-    <br>
-    <br>
+    <h1>Snow is great</h1>
     <div class="hard collider">
       block
     </div>
