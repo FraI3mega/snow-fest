@@ -10,6 +10,11 @@
       --cell: 4px;
     }
 
+    html {
+
+      cursor: url(glove-svgrepo-com.svg), auto;
+    }
+
     body {
       background-color: #18284a;
       color: #ebf9ff;
@@ -36,17 +41,29 @@
       line-height: calc(var(--cell) * 2);
     }
 
-    .hard {
-      text-align: center;
-      min-height: calc(var(--cell) * 12);
-      background-color: #52a5de;
-    }
 
     .left {
       width: calc(var(--cell) * 30);
       margin-left: calc(var(--cell) * 30);
       margin-top: calc(var(--cell) * 25);
-      padding: calc(var(--cell) * 1);
+      padding: calc(var(--cell) * 3);
+    }
+
+    .center {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      min-height: calc(var(--cell) * 12);
+      background-color: #52a5de;
+    }
+
+    #d2 {
+      width: calc(var(--cell) * 50);
+      margin-left: calc(var(--cell) * 120);
+      margin-top: calc(var(--cell) * 25);
+      padding: calc(var(--cell) * 3);
+
     }
   </style>
 </head>
@@ -55,8 +72,11 @@
   <canvas id="bg"></canvas>
 
   <main>
-    <div class="hard collider left">
+    <div class="hard collider left center">
       <h1>Snow</h1>
+    </div>
+    <div class="collider center" id="d2">
+      <h2>I Like Snow</h2>
     </div>
   </main>
 

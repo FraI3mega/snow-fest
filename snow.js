@@ -70,11 +70,15 @@ resize();
 addEventListener("resize", resize);
 
 class Snowflake {
-  constructor() {
+  /**
+   * @param {boolean} [randomY]
+   */
+  constructor(randomY) {
     this.x = Math.random() * width;
-    this.y = Math.random() * height;
+    this.y = randomY ? Math.random() * height : 0;
     this.vx = 0.2;
     this.vy = 0.5;
+    this.alive = true;
   }
 
   /**
@@ -85,8 +89,7 @@ class Snowflake {
     let col_x = Math.floor(this.x);
 
     if (this.y + 1 >= height) {
-      this.y = 0;
-      this.x = Math.random() * width;
+      this.alive = false;
       return;
     }
 
@@ -124,9 +127,9 @@ class Snowflake {
     }
   }
 }
-
+let snowflakes_count = 1000;
 // let snowflakes = [new Snowflake(), new Snowflake()];
-let snowflakes = Array.from({ length: 1000 }, () => new Snowflake());
+let snowflakes = Array.from({ length: snowflakes_count }, () => new Snowflake(true));
 
 /**
  * @param {Array<Snowflake>} snowflakes
@@ -151,6 +154,7 @@ function drawSnowflakes(snowflakes, ctx) {
 drawSnowflakes(snowflakes, ctx);
 
 let last_timestamp = 0;
+let spawn_cnt = 0;
 
 /**
  * @param {DOMHighResTimeStamp} timestamp
@@ -162,8 +166,34 @@ function animate(timestamp) {
   drawSnowflakes(snowflakes, ctx);
   let deltaTime = Math.min((timestamp - last_timestamp) / 100, 0.5);
   snowflakes.forEach((snowflake) => snowflake.move(deltaTime));
+  let len1 = snowflakes.length;
+  snowflakes = snowflakes.filter((sf) => {
+    return sf.alive;
+  });
+  let len2 = snowflakes.length;
+  snowflakes_count -= len1 - len2;
+  spawn_cnt += deltaTime;
+  if (spawn_cnt > 1 && snowflakes_count < 2000) {
+    spawn_cnt--;
+    for (let i = 0; i < 4; i++) {
+      snowflakes.push(new Snowflake(false));
+      snowflakes_count++;
+    }
+  }
   last_timestamp = timestamp;
+  console.log(snowflakes_count);
   window.requestAnimationFrame(animate);
 }
 
 animate(0);
+
+/**
+ * @param {MouseEvent} e
+ */
+function colliderMouse(e) {
+  // console.log(e);
+}
+
+addEventListener("mousemove", (e) => {
+  colliderMouse(e);
+});
