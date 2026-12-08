@@ -7,12 +7,12 @@
   <title>Document</title>
   <style>
     :root {
-      --cell: 9px;
+      --cell: 4px;
     }
 
     body {
-      background-color: midnightblue;
-      color: grey;
+      background-color: #18284a;
+      color: #ebf9ff;
     }
 
     canvas {
@@ -33,16 +33,20 @@
       -webkit-font-smoothing: none;
       -moz-osx-font-smoothing: grayscale;
       font-smooth: never;
-    }
-
-    main {
-      text-align: center;
+      line-height: calc(var(--cell) * 2);
     }
 
     .hard {
       text-align: center;
       min-height: calc(var(--cell) * 12);
-      background-color: aquamarine;
+      background-color: #52a5de;
+    }
+
+    .left {
+      width: calc(var(--cell) * 30);
+      margin-left: calc(var(--cell) * 30);
+      margin-top: calc(var(--cell) * 25);
+      padding: calc(var(--cell) * 1);
     }
   </style>
 </head>
@@ -51,9 +55,8 @@
   <canvas id="bg"></canvas>
 
   <main>
-    <h1>Snow is great</h1>
-    <div class="hard collider">
-      block
+    <div class="hard collider left">
+      <h1>Snow</h1>
     </div>
   </main>
 

@@ -13,30 +13,62 @@ if (!ctx) {
 const SNOWFLAKE_SIZE = parseInt(
   getComputedStyle(document.documentElement).getPropertyValue("--cell"),
 );
-console.log(SNOWFLAKE_SIZE);
+/**
+ * @type {boolean[][]}
+ */
+let collisionGrid;
+/**
+ * @type {number}
+ */
+let width;
+/**
+ * @type {number}
+ */
+let height;
+function resize() {
+  width = Math.floor(document.documentElement.clientWidth / SNOWFLAKE_SIZE);
+  height = Math.floor(document.documentElement.clientHeight / SNOWFLAKE_SIZE);
 
-// Get the DPR and size of the canvas
-const dpr = window.devicePixelRatio;
-const rect = canvas.getBoundingClientRect();
+  // Set the "actual" size of the canvas
+  canvas.width = width;
+  canvas.height = height;
 
-// Set the "actual" size of the canvas
-canvas.width = (rect.width * dpr) / SNOWFLAKE_SIZE;
-canvas.height = (rect.height * dpr) / SNOWFLAKE_SIZE;
+  // Set the "drawn" size of the canvas
+  canvas.style.width = `${width * SNOWFLAKE_SIZE}px`;
+  canvas.style.height = `${height * SNOWFLAKE_SIZE}px`;
 
-// Scale the context to ensure correct drawing operations
-ctx.scale(dpr, dpr);
+  // collisionGrid[row][col] = collisionGrid[y][x]
+  collisionGrid = Array.from({ length: height }, () => Array(width).fill(false));
+  updateColliders();
+}
+/**
+ * @param {Element} collider
+ */
+function getColision(collider) {
+  const bounding = collider.getBoundingClientRect();
+  console.log(bounding);
+  const x = bounding.x / SNOWFLAKE_SIZE;
+  const y = bounding.y / SNOWFLAKE_SIZE;
+  const x_end = (bounding.x + bounding.width) / SNOWFLAKE_SIZE;
+  const y_end = (bounding.y + bounding.height) / SNOWFLAKE_SIZE;
+  console.log(x, y, x_end, y_end);
+  for (let a = y; a < y_end; a++) {
+    for (let b = x; b < x_end; b++) {
+      collisionGrid[a][b] = true;
+    }
+  }
+}
 
-// Set the "drawn" size of the canvas
-canvas.style.width = `${rect.width}px`;
-canvas.style.height = `${rect.height}px`;
+function updateColliders() {
+  const colliders = document.getElementsByClassName("collider");
+  for (const collider of colliders) {
+    getColision(collider);
+  }
+}
 
-const width = Math.floor(rect.width / SNOWFLAKE_SIZE);
-const height = Math.floor(rect.height / SNOWFLAKE_SIZE);
+resize();
+addEventListener("resize", resize);
 
-console.log(height, width);
-
-// collisionGrid[row][col] = collisionGrid[y][x]
-let collisionGrid = Array.from({ length: height }, () => Array(width).fill(false));
 class Snowflake {
   constructor() {
     this.x = Math.random() * width;
@@ -54,26 +86,47 @@ class Snowflake {
 
     if (this.y + 1 >= height) {
       this.y = 0;
+      this.x = Math.random() * width;
       return;
     }
 
-    if (!collisionGrid[col_y + 1][col_x]) {
-      this.y += this.vy * deltaTime;
-    }
-    if (Math.random() < 0.04) {
-      this.x += this.vx * Math.sign(Math.random() - 0.5);
+    if (this.x <= 0) {
+      this.x = 1;
+    } else if (this.x >= width) {
+      this.x = width - 1;
     }
 
-    if (this.x < 0) {
-      this.x = 0;
-    } else if (this.x > width) {
-      this.x = width - 0.001;
+    const downFree = !collisionGrid[col_y + 1][col_x];
+    const leftBotFree = !collisionGrid[col_y + 1][col_x - 1];
+    const rightBotFree = !collisionGrid[col_y + 1][col_x + 1];
+
+    if (downFree) {
+      this.y += this.vy * deltaTime;
+      if (Math.random() < 0.05) {
+        if (Math.random() < 0.5 && leftBotFree) {
+          this.x -= this.vx;
+        } else if (rightBotFree) {
+          this.x += this.vx;
+        }
+      } else {
+      }
+      collisionGrid[col_y][col_x] = false;
+    } else {
+      if (Math.random() < 0.5 && leftBotFree) {
+        this.x -= this.vx;
+        collisionGrid[col_y][col_x] = false;
+      } else if (rightBotFree) {
+        this.x += this.vx;
+        collisionGrid[col_y][col_x] = false;
+      } else {
+        collisionGrid[col_y][col_x] = true;
+      }
     }
   }
 }
 
 // let snowflakes = [new Snowflake(), new Snowflake()];
-let snowflakes = Array.from({ length: 100 }, () => new Snowflake());
+let snowflakes = Array.from({ length: 1000 }, () => new Snowflake());
 
 /**
  * @param {Array<Snowflake>} snowflakes
@@ -107,7 +160,7 @@ function animate(timestamp) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   // @ts-ignore
   drawSnowflakes(snowflakes, ctx);
-  let deltaTime = (timestamp - last_timestamp) / 100;
+  let deltaTime = Math.min((timestamp - last_timestamp) / 100, 0.5);
   snowflakes.forEach((snowflake) => snowflake.move(deltaTime));
   last_timestamp = timestamp;
   window.requestAnimationFrame(animate);
