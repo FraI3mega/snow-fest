@@ -181,7 +181,6 @@ function animate(timestamp) {
     }
   }
   last_timestamp = timestamp;
-  console.log(snowflakes_count);
   window.requestAnimationFrame(animate);
 }
 
